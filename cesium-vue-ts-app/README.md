@@ -1,12 +1,12 @@
 # cesium-vue-ts-app
 
-Vue 3 + TypeScript + Vite + Cesium 三维可视化底座。开箱即跑的完整闭环：
+Vue 3 + TypeScript + Vite + Cesium 三维可视化底座，带一个 Cesium 示例演示管理平台（P0）。开箱即跑的完整闭环：
 
 ```text
 白模底图 → 轨迹回放 → 电子围栏 → 越界报警 → HUD 面板 → 建筑拾取弹窗
 ```
 
-设计思路与扩展路线见 [`docs/项目构思.md`](docs/项目构思.md)。
+设计思路与扩展路线见 [`docs/项目构思.md`](docs/项目构思.md)，示例平台的构思见 [`docs/示例演示管理.md`](docs/示例演示管理.md)。
 
 ---
 
@@ -19,6 +19,8 @@ npm run typecheck  # vue-tsc --noEmit
 npm run build      # 产物在 dist/
 ```
 
+打开后默认进入 **示例中心**（`/gallery`）：按分组浏览、搜索、点卡片打开示例；`/scene` 为原有完整场景入口。
+
 已验证环境：Node 22.22 / npm 10.9 / Vite 5.4 / Cesium 1.147 / Vue 3.5 / TypeScript 5.6。
 
 ---
@@ -27,7 +29,8 @@ npm run build      # 产物在 dist/
 
 ```text
 src/
-├─ main.ts / App.vue        # 入口与布局壳
+├─ main.ts / App.vue        # 入口（装 Pinia + Router）/ 路由出口
+├─ router/index.ts          # /gallery · /examples/:slug · /scene
 ├─ runtime.ts               # 非响应式三维句柄（Viewer / 选中记录）
 ├─ types/                   # 全局共享类型
 ├─ config/scene.ts          # 唯一可调参数入口
@@ -36,6 +39,10 @@ src/
 ├─ modules/                 # 业务模块：cityBase / fence / track / picker / alarm
 ├─ stores/                  # Pinia：sim / theme / ui / alarm / building
 ├─ components/              # MapView / HudPanel / AlarmLog / BuildingPopup
+├─ examples/
+│  ├─ registry.ts           # 示例注册表（分组 / 元数据 / 搜索）
+│  ├─ components/           # 门户页 / 统一承载页 / 完整场景入口
+│  └─ views/                # 8 个示例组件（按 slug 动态加载）
 └─ styles/global.css        # CSS 变量与通用 HUD 样式
 ```
 

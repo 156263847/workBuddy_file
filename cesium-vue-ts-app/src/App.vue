@@ -1,32 +1,10 @@
 <template>
-  <div class="app-shell">
-    <MapView />
-    <HudPanel />
-    <AlarmLog />
-    <BuildingPopup />
-  </div>
+  <RouterView :key="$route.fullPath" />
 </template>
 
 <script setup lang="ts">
 /**
- * 根组件：只做布局。地图在下，HUD 浮层在上。
+ * 根组件：只做路由出口。
+ * key = fullPath 强制切示例时重建承载页，确保 Viewer 与实体彻底清理。
  */
-
-import AlarmLog from '@/components/AlarmLog.vue'
-import BuildingPopup from '@/components/BuildingPopup.vue'
-import HudPanel from '@/components/HudPanel.vue'
-import MapView from '@/components/MapView.vue'
-import { useThemeStore } from '@/stores/theme'
-
-// 子组件挂载前写入用户上次选择的强调色，避免首帧闪默认色
-useThemeStore().applyCss()
 </script>
-
-<style scoped>
-.app-shell {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-</style>

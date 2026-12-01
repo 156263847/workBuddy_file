@@ -12,7 +12,8 @@
   "dependencies": {
     "cesium": "^1.147.0",
     "pinia": "^3.0.0",
-    "vue": "^3.5.0"
+    "vue": "^3.5.0",
+    "vue-router": "^4.6.5"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
