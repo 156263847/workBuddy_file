@@ -1,0 +1,27 @@
+# 依赖与构建产物
+node_modules/
+dist/
+build/
+*.local
+
+# IDE / 系统文件
+.DS_Store
+.vscode/
+.idea/
+Thumbs.db
+
+# 日志
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# 环境变量
+.env
+.env.*
+!.env.example
+
+# 本机工作区数据与备份
+.workbuddy/
+hosts-backup-*.txt

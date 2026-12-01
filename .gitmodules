@@ -1,0 +1,4 @@
+[submodule "cesium-vue-app"]
+	path = cesium-vue-app
+	url = https://github.com/156263847/cesium-vue-app.git
+	branch = main
