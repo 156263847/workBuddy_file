@@ -25,6 +25,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import * as Cesium from 'cesium'
 import type { Viewer } from 'cesium'
 import { flyHome } from '@/cesium/viewer'
+import { useExampleDebug, actionControl } from '../debug'
 
 const props = defineProps<{ viewer: Viewer }>()
 
@@ -56,6 +57,11 @@ function sample(): void {
   lat.value = Cesium.Math.toDegrees(carto.latitude)
   rafId = requestAnimationFrame(sample)
 }
+
+useExampleDebug('viewer-basics', () => [
+  ...cities.map((city) => actionControl(`飞往 ${city.name}`, () => flyTo(city))),
+  actionControl('重置视角', reset)
+])
 
 onMounted(() => {
   sample()

@@ -13,6 +13,9 @@
           <span class="search-icon" aria-hidden="true"></span>
           <input v-model="query" type="search" placeholder="搜索标题 / 标签 / 能力" aria-label="搜索示例" />
         </label>
+        <RouterLink class="btn" to="/graph">图谱 ↗</RouterLink>
+        <RouterLink class="btn" to="/references">源码库 67 ↗</RouterLink>
+        <RouterLink class="btn" to="/ops">运维 ↗</RouterLink>
         <RouterLink class="btn" to="/scene">完整场景 ↗</RouterLink>
       </div>
     </header>

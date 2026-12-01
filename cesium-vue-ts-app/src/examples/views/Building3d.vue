@@ -22,6 +22,8 @@ import { createCityBase } from '@/modules/cityBase'
 import { createPicker } from '@/modules/picker'
 import { runtime } from '@/runtime'
 import { THEME } from '@/config/scene'
+import { flyHome } from '@/cesium/viewer'
+import { useExampleDebug, actionControl } from '../debug'
 import type { BuildingRecord, CityModule, PickerModule } from '@/types'
 
 const props = defineProps<{ viewer: Viewer }>()
@@ -31,6 +33,14 @@ const selected = ref('')
 
 let city: CityModule | null = null
 let picker: PickerModule | null = null
+
+useExampleDebug('building-3d', () => [
+  actionControl('飞回中心', () => flyHome(props.viewer, 2)),
+  actionControl('清除选中', () => {
+    city?.setSelected(null)
+    selected.value = ''
+  })
+])
 
 onMounted(() => {
   city = createCityBase(props.viewer, { accent: THEME.primary })

@@ -29,12 +29,14 @@ import { createFence } from '@/modules/fence'
 import { createAlarmWatcher } from '@/modules/alarm'
 import type { AlarmWatcher } from '@/modules/alarm'
 import { FENCE_RING, ROUTE, THEME } from '@/config/scene'
+import { useExampleDebug, switchControl, rangeControl, actionControl } from '../debug'
 import type { FenceModule } from '@/types'
 
 const props = defineProps<{ viewer: Viewer }>()
 const position = ref('—')
 const inside = ref(true)
 const start = ref(true)
+const speed = ref(1)
 const alarms = ref<{ text: string; time: string }[]>([])
 
 let fence: FenceModule | null = null
@@ -46,7 +48,7 @@ let progress = 0
 function frame(now: number): void {
   const dt = Math.min((now - lastTime) / 1000, 0.12)
   lastTime = now
-  if (start.value) progress = (progress + dt * 0.06) % 1
+  if (start.value) progress = (progress + dt * 0.06 * speed.value) % 1
 
   // 沿路线插值得到模拟车辆位置
   const index = progress * (ROUTE.length - 1)
@@ -63,6 +65,12 @@ function frame(now: number): void {
   watcher?.update(lon, lat, isInside)
   rafId = requestAnimationFrame(frame)
 }
+
+useExampleDebug('fence-alarm', () => [
+  switchControl('车辆移动', start),
+  rangeControl('移动速度', speed, 0.2, 4, 0.2, 'x'),
+  actionControl('清除报警', () => (alarms.value = []))
+])
 
 onMounted(() => {
   fence = createFence(props.viewer, FENCE_RING, THEME.primary)

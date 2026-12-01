@@ -20,6 +20,7 @@ import { onBeforeUnmount, ref, watch } from 'vue'
 import * as Cesium from 'cesium'
 import type { Entity, Viewer } from 'cesium'
 import { CENTER, THEME } from '@/config/scene'
+import { useExampleDebug, switchControl } from '../debug'
 
 const props = defineProps<{ viewer: Viewer }>()
 const show = ref(true)
@@ -70,6 +71,7 @@ const entities: Entity[] = sites.map((site) =>
 )
 
 watch(show, (value) => entities.forEach((entity) => (entity.show = value)))
+useExampleDebug('billboard-label', () => [switchControl('显示标注', show)])
 onBeforeUnmount(() => entities.forEach((entity) => props.viewer.entities.remove(entity)))
 </script>
 

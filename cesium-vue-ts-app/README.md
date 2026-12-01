@@ -1,6 +1,6 @@
 # cesium-vue-ts-app
 
-Vue 3 + TypeScript + Vite + Cesium 三维可视化底座，带一个 Cesium 示例演示管理平台（P0）。开箱即跑的完整闭环：
+Vue 3 + TypeScript + Vite + Cesium 三维可视化底座，带一个 Cesium 示例演示管理平台（P0~P3）和 67 个 wmcs-com 示例源码存档。开箱即跑的完整闭环：
 
 ```text
 白模底图 → 轨迹回放 → 电子围栏 → 越界报警 → HUD 面板 → 建筑拾取弹窗
@@ -19,7 +19,7 @@ npm run typecheck  # vue-tsc --noEmit
 npm run build      # 产物在 dist/
 ```
 
-打开后默认进入 **示例中心**（`/gallery`）：按分组浏览、搜索、点卡片打开示例；`/scene` 为原有完整场景入口。
+打开后默认进入 **示例中心**（`/gallery`）：按分组浏览、搜索、点卡片打开示例。`/references` 是 67 个 wmcs-com 示例的源码库，`/graph` 是能力图谱，`/ops` 是运维视图（版本矩阵/健康检查/访问热度）；`/scene` 为原有完整场景入口。示例页右侧还可保存/加载/分享场景。
 
 已验证环境：Node 22.22 / npm 10.9 / Vite 5.4 / Cesium 1.147 / Vue 3.5 / TypeScript 5.6。
 
@@ -30,7 +30,7 @@ npm run build      # 产物在 dist/
 ```text
 src/
 ├─ main.ts / App.vue        # 入口（装 Pinia + Router）/ 路由出口
-├─ router/index.ts          # /gallery · /examples/:slug · /scene
+├─ router/index.ts          # /gallery · /examples/:slug · /references · /graph · /ops · /scene
 ├─ runtime.ts               # 非响应式三维句柄（Viewer / 选中记录）
 ├─ types/                   # 全局共享类型
 ├─ config/scene.ts          # 唯一可调参数入口
@@ -41,8 +41,15 @@ src/
 ├─ components/              # MapView / HudPanel / AlarmLog / BuildingPopup
 ├─ examples/
 │  ├─ registry.ts           # 示例注册表（分组 / 元数据 / 搜索）
-│  ├─ components/           # 门户页 / 统一承载页 / 完整场景入口
-│  └─ views/                # 8 个示例组件（按 slug 动态加载）
+│  ├─ codeCatalog.ts        # 分步代码片段目录
+│  ├─ debug.ts              # 参数调试台 schema 注册
+│  ├─ scene.ts              # WmcsSceneData 同构快照 / 存储 / 分享
+│  ├─ telemetry.ts          # 访问与健康埋点
+│  ├─ components/           # 门户 / 承载页 / 源码库 / 图谱 / 运维 / 完整场景
+│  ├─ views/                # 8 个可运行示例（按 slug 动态加载）
+│  ├─ legacy/               # 67 个 wmcs-com 示例源码存档（不参与编译）
+│  └─ legacyCatalog.ts      # 源码库目录（脚本自动生成）
+├─ scripts/                 # generate-legacy-catalog.mjs
 └─ styles/global.css        # CSS 变量与通用 HUD 样式
 ```
 

@@ -23,6 +23,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import type { Viewer } from 'cesium'
 import { createTrack } from '@/modules/track'
 import { ROUTE, THEME } from '@/config/scene'
+import { useExampleDebug, switchControl, actionControl } from '../debug'
 import type { TrackModule } from '@/types'
 
 const props = defineProps<{ viewer: Viewer }>()
@@ -45,6 +46,11 @@ function frame(now: number): void {
   if (pos) position.value = `${pos.lon.toFixed(4)}, ${pos.lat.toFixed(4)}`
   rafId = requestAnimationFrame(frame)
 }
+
+useExampleDebug('track-replay', () => [
+  switchControl('播放', playing),
+  ...speeds.map((value) => actionControl(`${value}x 倍速`, () => (speed.value = value)))
+])
 
 onMounted(() => {
   track = createTrack(props.viewer, ROUTE, THEME.primary)

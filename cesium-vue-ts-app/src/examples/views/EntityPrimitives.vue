@@ -21,6 +21,7 @@ import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import * as Cesium from 'cesium'
 import type { Entity, Viewer } from 'cesium'
 import { CENTER, FENCE_RING, ROUTE, THEME } from '@/config/scene'
+import { useExampleDebug, actionControl } from '../debug'
 
 const props = defineProps<{ viewer: Viewer }>()
 
@@ -71,6 +72,10 @@ function toggle(key: Key): void {
     entity.show = show
   })
 }
+
+useExampleDebug('entity-primitives', () =>
+  toggles.map((item) => actionControl(`切换${item.label}`, () => toggle(item.key)))
+)
 
 onMounted(() => {
   entities.push(...groups.point, ...groups.line, ...groups.polygon)

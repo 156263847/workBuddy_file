@@ -24,11 +24,12 @@
 
 <script setup lang="ts">
 /** 示例 02：底图切换。复用项目的 addBaseLayer，切图时先移除旧图层。 */
-import { onBeforeUnmount, ref } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
 import type { Viewer } from 'cesium'
 import { addBaseLayer } from '@/cesium/layers'
 import type { BaseLayerHandle } from '@/cesium/layers'
 import type { BaseLayerType } from '@/types'
+import { useExampleDebug, actionControl, rangeControl } from '../debug'
 
 const props = defineProps<{ viewer: Viewer }>()
 
@@ -52,6 +53,12 @@ function switchTo(type: BaseLayerType): void {
 function applyAlpha(): void {
   if (handle) handle.layer.alpha = alpha.value
 }
+watch(alpha, applyAlpha)
+
+useExampleDebug('base-layers', () => [
+  ...types.map((type) => actionControl(`切换到 ${type.label}`, () => switchTo(type.value))),
+  rangeControl('透明度', alpha, 0, 1, 0.05)
+])
 
 // 承载页已挂了一张默认 Esri 底图，这里替换成自己管理的图层
 handle = addBaseLayer(props.viewer, 'esri')

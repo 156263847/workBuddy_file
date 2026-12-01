@@ -21,6 +21,7 @@ import { onBeforeUnmount, ref, watch } from 'vue'
 import * as Cesium from 'cesium'
 import type { Viewer } from 'cesium'
 import { ROUTE, THEME } from '@/config/scene'
+import { useExampleDebug, switchControl, rangeControl } from '../debug'
 
 const props = defineProps<{ viewer: Viewer }>()
 const flowing = ref(true)
@@ -63,6 +64,11 @@ function frame(): void {
   rafId = requestAnimationFrame(frame)
 }
 rafId = requestAnimationFrame(frame)
+
+useExampleDebug('polyline-glow', () => [
+  switchControl('流动动画', flowing),
+  rangeControl('发光强度', power, 0.1, 1.5, 0.05)
+])
 
 onBeforeUnmount(() => {
   cancelAnimationFrame(rafId)
