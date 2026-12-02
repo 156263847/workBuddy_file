@@ -1,0 +1,111 @@
+/* 将 Cesium 原生按钮与第三方导航控件合并为一个右侧工具组。 */
+.wmcs-viewer-navigation .wmcs-navigation-group {
+  position: absolute;
+  top: 72px;
+  right: 8px;
+  left: auto;
+  z-index: 2;
+  display: flex;
+  width: 40px;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  overflow: visible;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 4px;
+  background: rgba(24, 30, 37, 0.78);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.wmcs-viewer-navigation .wmcs-navigation-group .cesium-viewer-toolbar {
+  position: relative;
+  top: auto;
+  right: auto;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  z-index: 2;
+}
+
+.wmcs-viewer-navigation .wmcs-navigation-group .cesium-viewer-toolbar > .cesium-toolbar-button {
+  margin: 0;
+  border-radius: 4px;
+}
+
+.wmcs-viewer-navigation .cesium-baseLayerPicker-dropDown {
+  top: 0;
+  right: 44px;
+  left: auto;
+  z-index: 1000;
+  margin-right: 0;
+}
+
+.wmcs-viewer-navigation .compass {
+  top: 8px;
+  /* width 56px + right 0 时圆心正好落在下方 40px 工具组的中线上，且距其 8px。 */
+  right: 0;
+  left: auto;
+  width: 56px;
+  height: 56px;
+}
+
+/*
+ * 插件内部按 95×95 布局（SVG 为 145×145 + viewBox，由 width:100% 缩进 95px 方框）。
+ * 这里要缩到 56px，但不能改 transform-origin：插件会在 .compass-outer-ring /
+ * .compass-rotation-marker 上写 inline `transform: rotate(...)`，必须绕子元素中心旋转。
+ * 因此保持默认 origin(50% 50%)，再用 translate 把缩放后的图形拉回容器左上角。
+ * 偏移量 = (95 - 56) / 2 = 19.5px（同 47.5 × (1 - 0.589…)）。
+ */
+.wmcs-viewer-navigation .compass > * {
+  translate: -19.5px -19.5px;
+  scale: 0.5894736842;
+}
+
+.wmcs-viewer-navigation .wmcs-navigation-group .cesium-sceneModePicker-wrapper {
+  margin: 0;
+}
+
+.wmcs-viewer-navigation .wmcs-navigation-group .cesium-sceneModePicker-dropDown-icon {
+  position: absolute;
+  right: 44px;
+  left: auto;
+  z-index: 1000;
+  margin: 0;
+}
+
+.wmcs-viewer-navigation .wmcs-navigation-group .cesium-sceneModePicker-dropDown-icon:nth-of-type(2) {
+  top: 0;
+}
+
+.wmcs-viewer-navigation .wmcs-navigation-group .cesium-sceneModePicker-dropDown-icon:nth-of-type(3) {
+  top: 34px;
+}
+
+.wmcs-viewer-navigation .wmcs-navigation-group .cesium-sceneModePicker-dropDown-icon:nth-of-type(4) {
+  top: 68px;
+}
+
+.wmcs-viewer-navigation .navigation-controls {
+  position: relative;
+  top: auto;
+  right: auto;
+  flex: 0 0 auto;
+  margin: 0;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgba(35, 40, 45, 0.88);
+}
+
+.wmcs-viewer-navigation .distance-legend {
+  right: 8px;
+  left: auto;
+}
+
+.wmcs-viewer-navigation .cesium-viewer-bottom {
+  display: none;
+}

@@ -10,9 +10,13 @@
     </header>
 
     <div class="stage">
-      <div ref="containerRef" class="cesium-box"></div>
+      <div v-if="entry?.source === 'builtin'" ref="containerRef" class="cesium-box"></div>
 
-      <component :is="exampleComponent" v-if="exampleComponent && viewer" :viewer="viewer" />
+      <component
+        :is="exampleComponent"
+        v-if="exampleComponent"
+        v-bind="entry?.source === 'builtin' ? { viewer } : {}"
+      />
 
       <div v-if="error" class="empty panel">
         <p>{{ error }}</p>
@@ -42,6 +46,8 @@
             </div>
             <div class="section-label">能力</div>
             <code>{{ entry.capability }}</code>
+            <div class="section-label">来源</div>
+            <span class="tag">{{ SOURCE_LABEL[entry.source] }}</span>
             <div class="section-label">操作提示</div>
             <p class="hint">鼠标左键拖动平移 · 滚轮缩放 · 右键拖动旋转</p>
           </div>
@@ -49,12 +55,13 @@
           <!-- 代码 -->
           <div v-else-if="activeTab === 'code'" class="code">
             <div class="code-toolbar">
-              <span>分步讲解 · {{ sections.length }} 段</span>
-              <button class="btn compact" @click="toggleFullSource">
+              <span>{{ sections.length ? `分步讲解 · ${sections.length} 段` : 'SDK 示例源码' }}</span>
+              <button v-if="sections.length" class="btn compact" @click="toggleFullSource">
                 {{ showFullSource ? '返回分步' : '完整源码' }}
               </button>
+              <button class="btn compact" @click="copySource">复制源码</button>
             </div>
-            <div v-if="showFullSource" class="source-wrap">
+            <div v-if="showFullSource || !sections.length" class="source-wrap">
               <pre class="source"><code>{{ fullSource || '加载中…' }}</code></pre>
             </div>
             <div v-else class="sections">
@@ -163,7 +170,7 @@ import { useRoute, useRouter } from 'vue-router'
 import type { Viewer } from 'cesium'
 import { addBaseLayer } from '@/cesium/layers'
 import { createViewer, destroyViewer, flyHome, observeResize } from '@/cesium/viewer'
-import { findExample, STATUS_LABEL } from '../registry'
+import { componentGlobKey, findExample, SOURCE_LABEL, STATUS_LABEL } from '../registry'
 import { getCodeSections } from '../codeCatalog'
 import { debugRegistry } from '../debug'
 import type { DebugControl } from '../debug'
@@ -189,13 +196,17 @@ const exampleComponent = shallowRef<Component | null>(null)
 const error = ref('')
 const entry = findExample(props.slug)
 
-const tabs = [
+/** SDK 示例自行管理 Viewer 与状态，参数台/场景快照只对平台示例开放 */
+type TabKey = 'info' | 'code' | 'debug' | 'scene'
+const allTabs: { key: TabKey; label: string }[] = [
   { key: 'info', label: '说明' },
   { key: 'code', label: '代码' },
   { key: 'debug', label: '参数' },
   { key: 'scene', label: '场景' }
-] as const
-type TabKey = (typeof tabs)[number]['key']
+]
+const tabs = allTabs.filter(
+  (tab) => entry?.source === 'builtin' || tab.key === 'info' || tab.key === 'code'
+)
 const route = useRoute()
 const router = useRouter()
 const tabFromQuery = route.query.tab
@@ -220,28 +231,40 @@ const controls = computed<DebugControl[]>(() => debugRegistry[props.slug] ?? [])
 let baseLayer: { remove(): void } | null = null
 let stopResize: (() => void) | null = null
 
-/** slug -> 组件文件名：viewer-basics -> ViewerBasics.vue */
-function slugToName(slug: string): string {
-  return slug
-    .split('-')
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join('')
+/** 平台示例与 SDK 示例共用同一套组件/源码加载表 */
+const modules = {
+  ...import.meta.glob('../views/*.vue'),
+  ...import.meta.glob('../sdk/*.vue')
+}
+const sources = {
+  ...import.meta.glob('../views/*.vue', { query: '?raw', import: 'default' }),
+  ...import.meta.glob('../sdk/*.vue', { query: '?raw', import: 'default' })
 }
 
-const modules = import.meta.glob('../views/*.vue')
-const sources = import.meta.glob('../views/*.vue', { query: '?raw', import: 'default' })
-
-async function toggleFullSource(): Promise<void> {
-  showFullSource.value = !showFullSource.value
-  if (!showFullSource.value || fullSource.value) return
-  const name = slugToName(props.slug)
-  const loader = sources[`../views/${name}.vue`]
+async function loadFullSource(): Promise<void> {
+  if (fullSource.value || !entry) return
+  const loader = sources[componentGlobKey(entry)]
   if (!loader) {
     fullSource.value = '未找到源码文件'
     return
   }
   const raw = await loader()
   fullSource.value = String(raw ?? '')
+}
+
+async function toggleFullSource(): Promise<void> {
+  showFullSource.value = !showFullSource.value
+  if (showFullSource.value) await loadFullSource()
+}
+
+async function copySource(): Promise<void> {
+  await loadFullSource()
+  try {
+    await navigator.clipboard.writeText(fullSource.value)
+    shareMessage.value = '源码已复制'
+  } catch {
+    shareMessage.value = '复制失败，请手动选择源码'
+  }
 }
 
 function currentSnapshot(): SceneSnapshot | null {
@@ -324,23 +347,25 @@ onMounted(async () => {
   }
 
   recordVisit(props.slug)
-  const container = containerRef.value
-  if (!container) return
 
   const token = route.query.scene
   pendingScene = typeof token === 'string' ? decodeScene(token) : null
 
-  const v = createViewer(container)
-  viewer.value = v
-  baseLayer = addBaseLayer(v)
-  stopResize = observeResize(v, container)
-  if (pendingScene) applySnapshot(v, pendingScene)
-  else flyHome(v, 1.8)
+  // 平台示例：承载页统一创建 Viewer；SDK 示例：组件自行创建，承载页只提供舞台
+  if (entry.source === 'builtin') {
+    const container = containerRef.value
+    if (!container) return
+    const v = createViewer(container)
+    viewer.value = v
+    baseLayer = addBaseLayer(v)
+    stopResize = observeResize(v, container)
+    if (pendingScene) applySnapshot(v, pendingScene)
+    else flyHome(v, 1.8)
+  }
 
-  const name = slugToName(props.slug)
-  const loader = modules[`../views/${name}.vue`]
+  const loader = modules[componentGlobKey(entry)]
   if (!loader) {
-    error.value = `示例组件缺失：${name}.vue`
+    error.value = `示例组件缺失：${entry.component}.vue`
     recordHealth(props.slug, 'error', error.value)
     return
   }
@@ -348,7 +373,8 @@ onMounted(async () => {
     const mod = await loader()
     exampleComponent.value = (mod as { default: Component }).default
     await nextTick()
-    if (pendingScene) {
+    if (entry.source === 'sdk' && !sections.length) await loadFullSource()
+    if (pendingScene && entry.source === 'builtin') {
       applyParameters(props.slug, pendingScene.meta.parameters?.[props.slug])
       shareMessage.value = `已恢复分享场景「${pendingScene.meta.name}」`
     }
@@ -359,13 +385,13 @@ onMounted(async () => {
   }
 })
 
-// 子示例先卸载并清理自己的实体，承载页最后销毁 Viewer
+// 子示例先卸载并清理自己的实体，承载页最后销毁 Viewer（仅平台示例）
 onUnmounted(() => {
   stopResize?.()
   baseLayer?.remove()
   exampleComponent.value = null
   viewer.value = null
-  destroyViewer()
+  if (entry?.source === 'builtin') destroyViewer()
 })
 </script>
 

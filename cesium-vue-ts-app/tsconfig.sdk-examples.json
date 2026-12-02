@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.sdk.json",
+  "include": [
+    "src/sdk/cesium/**/*.ts",
+    "src/sdk/cesium/**/*.js",
+    "src/sdk/cesium/env.d.ts",
+    "src/examples/sdk/**/*.vue",
+    "src/examples/sdkCatalog.ts"
+  ],
+  "exclude": ["src/sdk/cesium/awm-point-dialog/**"]
+}

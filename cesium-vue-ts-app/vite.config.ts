@@ -8,9 +8,12 @@ import { fileURLToPath, URL } from 'node:url'
 export default defineConfig({
   plugins: [vue(), cesium()],
   resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url))
-    }
+    alias: [
+      // 源码直连 wmcs-cesium SDK：避免内网私服与 dist 构建产物依赖
+      { find: '@wmcs/cesium/node', replacement: fileURLToPath(new URL('./src/sdk/cesium/node.ts', import.meta.url)) },
+      { find: '@wmcs/cesium', replacement: fileURLToPath(new URL('./src/sdk/cesium/index.ts', import.meta.url)) },
+      { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) }
+    ]
   },
   server: {
     port: 5174,

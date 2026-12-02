@@ -13,8 +13,6 @@
           <span class="search-icon" aria-hidden="true"></span>
           <input v-model="query" type="search" placeholder="搜索标题 / 标签 / 能力" aria-label="搜索示例" />
         </label>
-        <RouterLink class="btn" to="/graph">图谱 ↗</RouterLink>
-        <RouterLink class="btn" to="/references">源码库 67 ↗</RouterLink>
         <RouterLink class="btn" to="/ops">运维 ↗</RouterLink>
         <RouterLink class="btn" to="/scene">完整场景 ↗</RouterLink>
       </div>
@@ -40,7 +38,17 @@
           <span>{{ group.title }}</span>
           <span class="count">{{ group.items.length }}</span>
         </button>
-        <div class="group-hint">共 {{ EXAMPLES.length }} 个示例 · {{ EXAMPLE_GROUPS.length }} 个分组</div>
+        <div class="filter-label">来源</div>
+        <button
+          v-for="source in sources"
+          :key="source.key"
+          class="group-item compact"
+          :class="{ active: activeSource === source.key }"
+          @click="activeSource = source.key"
+        >
+          <span>{{ source.label }}</span>
+        </button>
+        <div class="group-hint">共 {{ EXAMPLES.length }} 个示例 · {{ EXAMPLE_GROUPS.length }} 类</div>
       </aside>
 
       <main class="content">
@@ -63,6 +71,7 @@
             >
               <div class="card-top">
                 <span class="capability">{{ item.capability }}</span>
+                <span class="source" :class="item.source">{{ SOURCE_LABEL[item.source] }}</span>
                 <span class="status" :class="item.status">{{ STATUS_LABEL[item.status] }}</span>
               </div>
               <h3>{{ item.title }}</h3>
@@ -84,6 +93,7 @@ import { computed, ref } from 'vue'
 import {
   EXAMPLES,
   EXAMPLE_GROUPS,
+  SOURCE_LABEL,
   STATUS_LABEL,
   groupExamples,
   searchExamples
@@ -91,10 +101,19 @@ import {
 
 const query = ref('')
 const activeGroup = ref('all')
+const activeSource = ref<'all' | 'builtin' | 'sdk'>('all')
+const sources = [
+  { key: 'all', label: '全部来源' },
+  { key: 'builtin', label: '平台' },
+  { key: 'sdk', label: 'SDK' }
+] as const
 
 const groups = computed(() => groupExamples())
 const visibleExamples = computed(() => {
-  const matched = searchExamples(query.value)
+  let matched = searchExamples(query.value)
+  if (activeSource.value !== 'all') {
+    matched = matched.filter((item) => item.source === activeSource.value)
+  }
   return activeGroup.value === 'all'
     ? matched
     : matched.filter((item) => item.group === activeGroup.value)
@@ -111,6 +130,7 @@ const visibleSections = computed(() =>
 function resetFilters() {
   query.value = ''
   activeGroup.value = 'all'
+  activeSource.value = 'all'
 }
 </script>
 
@@ -234,6 +254,11 @@ function resetFilters() {
   font-variant-numeric: tabular-nums;
   opacity: 0.7;
 }
+.group-item.compact { padding: 6px 12px; font-size: 12px; }
+.filter-label {
+  margin-top: 18px; padding: 0 12px 6px;
+  font-size: 11px; color: var(--c-muted);
+}
 .group-hint {
   margin-top: 20px;
   padding: 0 12px;
@@ -295,6 +320,15 @@ function resetFilters() {
   font-family: monospace;
   color: var(--c-primary);
 }
+.source {
+  padding: 2px 7px;
+  border-radius: 10px;
+  font-size: 10px;
+  border: 1px solid var(--c-panel-border);
+  color: var(--c-muted);
+}
+.source.sdk { border-color: rgba(90, 160, 255, 0.45); color: #6fb4ff; }
+.source.builtin { border-color: rgba(55, 214, 122, 0.4); color: #37d67a; }
 .status {
   padding: 2px 8px;
   border-radius: 10px;

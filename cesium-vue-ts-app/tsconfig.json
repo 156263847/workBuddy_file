@@ -18,10 +18,12 @@
     "noFallthroughCasesInSwitch": true,
     "baseUrl": ".",
     "paths": {
+      "@wmcs/cesium/node": ["src/sdk/cesium/node.ts"],
+      "@wmcs/cesium": ["src/sdk/cesium/index.ts"],
       "@/*": ["src/*"]
     },
     "types": ["vite/client", "node"]
   },
   "include": ["src/**/*.ts", "src/**/*.vue", "vite.config.ts", "env.d.ts"],
-  "exclude": ["src/examples/legacy/**"]
+  "exclude": ["src/examples/legacy/**", "src/examples/sdk/**", "src/sdk/cesium/**"]
 }

@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noImplicitAny": false
+  },
+  "include": [
+    "src/sdk/cesium/**/*.ts",
+    "src/sdk/cesium/**/*.js",
+    "src/sdk/cesium/env.d.ts"
+  ],
+  "exclude": ["src/sdk/cesium/awm-point-dialog/**"]
+}
